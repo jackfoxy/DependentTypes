@@ -35,8 +35,9 @@ type TrimNonEmptyString = SomeDependentType<TrimNonEmptyStringDef.NonEmptyValida
 
 Use the ````config```` input to make more specific types over a generalized validator function. 
 
-Construct the ````DependentType option```` one of three ways
+Construct the ````DependentType option```` in one of four ways
 
+* the public constructor, for example ````new PositiveInt100(100)````
 * ````mkDependentType```` function, requires type hint in let value
 * ````TryCreate```` for option base types this will lift option to the DependentType
 * ````Create```` is always safe (will not throw), but does not lift option to the DependentType
@@ -61,6 +62,8 @@ let b = PositiveInt100.TryCreate 100
 
 let c = PositiveInt100.Create 100
 
+let cCtor : PositiveInt100 = new PositiveInt100(100)
+
 printfn "%A" c.Value
 (**
 ````DependentType.Value```` returns the base type value.
@@ -74,7 +77,7 @@ If you have already returned the ````DependentType option Value````, the Helper 
 *)
 let myGoodString = (TrimNonEmptyString.TryCreate "good string   ")
 
-// SomeDependentType "good string"
+// Some good string
 printfn "%A" myGoodString
 
 // "good string"
@@ -109,7 +112,18 @@ module UtcDateTimeDef =
 type UtcDateTime = DependentType<UtcDateTimeDef.ValidUtcDateTime, unit, DateTime, DateTime> 
 
 let utcTime = DateTime.Now |> UtcDateTime.Create
-(** 
+(**
+### Constructors
+
+Dependent types are classes with public constructors that take the same input as ````Create```` and run the same validation function.
+
+* ````new UtcDateTime(DateTime.Now)```` is equivalent to ````UtcDateTime.Create DateTime.Now````.
+* For an option base type, the constructor stores ````None```` in ````Value```` when validation fails, like ````Create````.
+* For ````SomeDependentType````, the constructor throws an ````ArgumentException```` when validation returns ````None````. ````Create```` keeps its original ````NullReferenceException```` behavior for compatibility.
+* The constructor that takes an already validated value is private, so instances cannot bypass validation.
+
+Equality and comparison still delegate to the underlying value. Read the underlying value with ````Value```` or ````extract````; dependent types are no longer discriminated unions, so case pattern matching such as ````let (DependentType value) = x```` no longer applies.
+
 ### Base type of discriminated Union
 
 Use F# discriminated union to mimic a type family of arbitrarily many members.
@@ -138,13 +152,13 @@ let s2 = IntegerType.Create -21
 let s3 = IntegerType.Create 0
 let s4 = IntegerType.Create 21
 
-// DependentType (NegativeInt -21)
+// NegativeInt -21
 printfn "%A" s2
 
-// DependentType (Zero 0)
+// Zero 0
 printfn "%A" s3
 
-// DependentType (PositiveInt 21)
+// PositiveInt 21
 printfn "%A" s4
 (**
 ### Generic dependent types
@@ -242,10 +256,10 @@ type StringMax5Pair = DependentPair<SizeMax5Type.SizeMax5Pair, int, string, stri
 let s100 = StringMax5Pair.Create "100"
 let s100000 = StringMax5Pair.Create "100000"
 
-// DependentPair ("100",Some "100")
+// DependentPair ("100", Some "100")
 printfn "%A" s100
 
-// DependentPair ("100000",None)
+// DependentPair ("100000", None)
 printfn "%A" s100000
 (**
 ### ConvertTo
@@ -275,26 +289,26 @@ let s42 = IntegerType.Create 42
 let s0  = IntegerType.Create 0
 let s_42 = IntegerType.Create -42
 
-// DependentType (PositiveInt 42)
+// PositiveInt 42
 printfn "%A" s42
 
-// DependentType (Zero 0)
+// Zero 0
 printfn "%A" s0
 
-// DependentType (NegativeInt -42)
+// NegativeInt -42
 printfn "%A" s_42
 
 let s42B : IntegerSignType = IntegerSignType.ConvertTo s42
 let s0B :IntegerSignType = IntegerSignType.ConvertTo s0
 let s_42B : IntegerSignType = convertTo s_42
 
-// DependentType (NonNegativeInt 42)
+// NonNegativeInt 42
 printfn "%A" s42B
 
-// DependentType (NonNegativeInt 0)
+// NonNegativeInt 0
 printfn "%A" s0B
 
-// DependentType (NegativeInt -42)
+// NegativeInt -42
 printfn "%A" s_42B
 (**
 Note: the type hints ````let s42B : IntegerSignType =````, etc. are usually not necessary in compiled code when using the type's static method, but may be in FSI.

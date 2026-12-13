@@ -449,3 +449,69 @@ module DependentType =
                 reflexivity n4
                 reflexivity n5
         ]
+
+    [<Tests>]
+    let constructors =
+
+        testList "Constructors" [
+            testCase "DependentType constructor with option base type" <| fun () ->
+                let s100 = new String5("100")
+                let s100000 = new String5("100000")
+
+                Expect.equal s100.Value (Some "100") "Expected Some 100"
+                Expect.equal s100000.Value None "Expected None"
+                Expect.equal s100 (String5.Create "100") "Expected equal to Create"
+                Expect.notEqual s100 s100000 "Expected not equal"
+                reflexivity s100
+
+            testCase "DependentType constructor with explicit generic type" <| fun () ->
+                let s100 = new DependentType<OptionType.Size5, int, string, string option>("100")
+
+                Expect.equal s100 (String5.Create "100") "Expected equal to Create"
+
+            testCase "DependentType constructor transforms value" <| fun () ->
+                let local = DateTime(2001, 1, 1, 1, 1, 1, DateTimeKind.Local)
+                let d = new UtcDateTime(local)
+
+                Expect.equal d.Value.Kind DateTimeKind.Utc "Expected UTC"
+                Expect.equal d (UtcDateTime.Create local) "Expected equal to Create"
+
+            testCase "DependentType constructor with discriminated union base type" <| fun () ->
+                let s42 = new IntegerType(42)
+                let s0 = new IntegerType(0)
+                let s_42 = new IntegerType(-42)
+
+                Expect.equal s42.Value (IntegerOfSign.PositiveInt 42) "Expected PositiveInt 42"
+                Expect.equal s0.Value (IntegerOfSign.Zero 0) "Expected Zero 0"
+                Expect.equal s_42.Value (IntegerOfSign.NegativeInt -42) "Expected NegativeInt -42"
+                Expect.equal s42 (IntegerType.Create 42) "Expected equal to Create"
+
+            testCase "DependentType constructor supports comparison" <| fun () ->
+                let l1 = [new String5("100"); new String5("200"); new String5("300")]
+                let l2 = [new String5("300"); new String5("100"); new String5("200")]
+
+                Expect.equal l1 (l2 |> List.sort) "Expected equal"
+
+            testCase "DependentType constructor supports ConvertTo and helpers" <| fun () ->
+                let s42 = new IntegerType(42)
+                let s42B : IntegerSignType = IntegerSignType.ConvertTo s42
+
+                Expect.equal s42B.Value (IntegerNegNonNeg.NonNegativeInt 42) "Expected NonNegativeInt 42"
+                Expect.equal (Helpers.extract (new String5("100"))) (Some "100") "Expected Some 100"
+
+            testCase "DependentPair constructor" <| fun () ->
+                let s100 = new String5Pair("100")
+                let s100000 = new String5Pair("100000")
+
+                Expect.equal s100.Value ("100", Some "100") "Expected pair with Some 100"
+                Expect.equal s100000.Value ("100000", None) "Expected pair with None"
+                Expect.equal s100 (String5Pair.Create "100") "Expected equal to Create"
+                Expect.notEqual s100 s100000 "Expected not equal"
+                reflexivity s100
+
+            testCase "DependentPair constructor supports comparison" <| fun () ->
+                let l1 = [new String5Pair("100"); new String5Pair("200")]
+                let l2 = [new String5Pair("200"); new String5Pair("100")]
+
+                Expect.equal l1 (l2 |> List.sort) "Expected equal"
+        ]

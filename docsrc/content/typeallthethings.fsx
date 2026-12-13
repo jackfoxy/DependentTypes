@@ -66,7 +66,7 @@ module PercentType =
 type Percent = DependentType<PercentType.PercentValidator, unit, float, float option>
 
 printfn "%A" <| Percent.TryCreate 0.42
-// Some (DependentType (Some 0.42))
+// Some Some(0.42)
 (**
 By inheriting from the ````Pi```` type any total function may be used to construct dependent types. (Organizing the type and function
 in a module is a housekeeping convenience.)
@@ -94,10 +94,10 @@ type Digits3 = DependentType<DigitsDef.ValidDigits3, int, string, string option>
 type Digits4 = DependentType<DigitsDef.ValidDigits4, int, string, string option>
 
 printfn "%A" <| Digits.Create "093884765"
-// DependentType (Some "093884765")
+// Some(093884765)
 
 printfn "%A" <| Digits3.Create "007"
-// DependentType (Some "007") 
+// Some(007)
 
 printfn "%A" <| Digits3.TryCreate "0007"
 // None
@@ -149,13 +149,13 @@ module SumType =
     
 type IntegerType = DependentType<SumType.IntSumTypeDiscriminator, unit, int, IntegerOfSign>
 
-// DependentType (NegativeInt -21)
+// NegativeInt -21
 printfn "%A" <| IntegerType.Create -21
 
-// DependentType (Zero 0)
+// Zero 0
 printfn "%A" <| IntegerType.Create 0
 
-// DependentType (PositiveInt 21)
+// PositiveInt 21
 printfn "%A" <| IntegerType.Create 21
 
 (**

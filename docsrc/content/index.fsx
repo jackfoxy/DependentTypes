@@ -85,25 +85,25 @@ type SomeDigits3 = SomeDependentType<DigitsDef.ValidDigits3, int, string, string
 type SomeDigits4 = SomeDependentType<DigitsDef.ValidDigits4, int, string, string>
 
 let digits = Digits.Create "093884765"
-// DependentType (Some "093884765")
+// Some(093884765)
 
 let digitsOfLength3 = Digits3.Create "007"
-// DependentType (Some "007")
+// Some(007)
 
 let notDigitsOfLength3 = Digits3.TryCreate "0007"
 // None
 
 printfn "%A" <| SomeDigits.TryCreate "093884765"
-// Some (SomeDependentType "093884765")
+// Some 093884765
 
 printfn "%A" <| SomeDigits3.TryCreate "007"
-// Some (SomeDependentType "007")
+// Some 007
 
 printfn "%A" <| SomeDigits3.TryCreate "0007"
 // None
 
 printfn "SomeDependentType Create is not safe: %A" <| SomeDigits3.Create "007"
-// SomeDependentType Create is not safe: SomeDependentType "007"
+// SomeDependentType Create is not safe: 007
 
 printfn "System.NullReferenceException: %A" <| SomeDigits3.Create "0007"
 // System.NullReferenceException: Object reference not set to an instance of an object.
@@ -120,6 +120,8 @@ printfn "System.NullReferenceException: %A" <| SomeDigits3.Create "0007"
 4. Aliasing is optional for providing better readability.
 
 5. ````TryCreate```` lifts the ````option```` of ````'T2```` to the ````DependentType````.
+
+6. Dependent types have public constructors that run the same validation function, for example ````new PositiveInt100(100)````. For ````SomeDependentType```` the constructor throws an ````ArgumentException```` when validation returns ````None````; ````Create```` keeps its original ````NullReferenceException```` behavior. Dependent types are classes, not discriminated unions, so read the underlying value with ````Value```` or ````extract```` instead of pattern matching on a case.
 
 Dependent types support the same equality and comparison traits as their base ````'T2```` type. 
 
