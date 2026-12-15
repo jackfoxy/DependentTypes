@@ -298,4 +298,8 @@ printfn "%A" s0B
 printfn "%A" s_42B
 (**
 Note: the type hints ````let s42B : IntegerSignType =````, etc. are usually not necessary in compiled code when using the type's static method, but may be in FSI.
+
+### Surfacing base-type members
+
+Writing a wrapper function for every property and method of the underlying type is tedious. The ````DependentTypes.CodeGen```` module generates that source code once, as a string, using reflection. For example, ````CodeGen.generateForDependentType "TrimNonEmptyString" typeof<TrimNonEmptyString>```` returns functions such as ````let Length (x : TrimNonEmptyString) = x.Value.Length````. Paste the result into the module defining the dependent type and delete anything you do not need. Members that cannot be generated faithfully, such as generic methods and extra overloads, are listed as comments at the end of the generated text. ````generateAllForDependentType```` also wraps functions from a module whose first parameter is the base type.
 *)

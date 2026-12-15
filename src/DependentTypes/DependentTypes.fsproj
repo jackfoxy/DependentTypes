@@ -18,6 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="DependentTypes.fs" />
+    <Compile Include="CodeGen.fs" />
     <Compile Include="AssemblyInfo.fs" />
     <None Include="paket.references" />
     <None Include="paket.template" />
