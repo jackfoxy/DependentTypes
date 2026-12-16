@@ -18,5 +18,7 @@ module RunTests =
             Tests.runTestsWithArgs defaultConfig args DependentType.dependentPairs
             Tests.runTestsWithArgs defaultConfig args CodeGenerationTests.fsharpTypeNames
             Tests.runTestsWithArgs defaultConfig args CodeGenerationTests.generation
+            Tests.runTestsWithArgs defaultConfig args DependentType.constructors
+            Tests.runTestsWithArgs defaultConfig args SomeDependentType.constructors
         ]
         |> List.sum

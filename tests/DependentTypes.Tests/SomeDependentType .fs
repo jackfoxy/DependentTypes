@@ -100,3 +100,31 @@ module SomeDependentType =
                 reflexivity n4
                 reflexivity n5
         ]
+
+    [<Tests>]
+    let constructors =
+        testList "SomeDependentType Constructors" [
+
+            testCase "Constructor with valid value" <| fun () ->
+                let s100 = new String5("100")
+
+                Expect.equal s100.Value "100" "Expected 100"
+                Expect.equal s100 (String5.Create "100") "Expected equal to Create"
+                reflexivity s100
+
+            testCase "Constructor with invalid value throws ArgumentException" <| fun () ->
+                let mutable threwArgumentException = false
+
+                try
+                    new String5("100000") |> ignore
+                with
+                | :? System.ArgumentException -> threwArgumentException <- true
+
+                Expect.isTrue threwArgumentException "Expected ArgumentException"
+
+            testCase "Constructor supports comparison" <| fun () ->
+                let l1 = [new String5("100"); new String5("200"); new String5("300")]
+                let l2 = [new String5("300"); new String5("100"); new String5("200")]
+
+                Expect.equal l1 (l2 |> List.sort) "Expected equal"
+        ]
